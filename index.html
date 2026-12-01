@@ -1,1377 +1,562 @@
 <!DOCTYPE html>
 <html lang="vi">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Hệ Thống Tính Điểm Toàn Diện & Quản Lý Thành Viên</title>
-    <!-- Tailwind CSS CDN -->
-    <script src="https://cdn.tailwindcss.com"></script>
-    <!-- FontAwesome 4.7 CDN -->
-    <link href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css" rel="stylesheet">
-    <script>
-        tailwind.config = {
-            theme: {
-                extend: {
-                    colors: {
-                        primary: '#1d4ed8',
-                        success: '#16a34a',
-                        danger: '#dc2626',
-                        warning: '#f59e0b',
-                        info: '#0891b2',
-                        purple: '#7c3aed',
-                        pink: '#ec4899',
-                        amber: '#d97706',
-                        dark: '#1f2937'
-                    }
-                }
-            }
-        }
-    </script>
-    <style>
-        .card-shadow { box-shadow: 0 4px 20px -2px rgba(0,0,0,0.08); }
-        .tab-content { display: none; }
-        .tab-content.active { display: block; }
-        .tab-btn { transition: all 0.2s ease-in-out; }
-        .tab-btn.active { 
-            background-color: #1d4ed8; 
-            color: white; 
-            border-color: #1d4ed8;
-            box-shadow: 0 4px 6px -1px rgba(29,78,216,0.3);
-        }
-        input, select, textarea { transition: all 0.2s; }
-        input:focus, select:focus, textarea:focus { 
-            outline: none;
-            box-shadow: 0 0 0 2px rgba(29,78,216,0.25);
-            border-color: #1d4ed8;
-        }
-        /* Custom Scrollbar */
-        ::-webkit-scrollbar { width: 6px; height: 6px; }
-        ::-webkit-scrollbar-track { background: #f1f1f1; border-radius: 4px; }
-        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
-        ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
-    </style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tìm kiếm & Nghe đọc - web-tinh-diem</title>
+  <style>
+    :root {
+      --bg: #0d1117;
+      --card: #161b22;
+      --border: #30363d;
+      --text: #e6edf3;
+      --muted: #8b949e;
+      --accent: #58a6ff;
+      --green: #238636;
+      --green-hover: #2ea043;
+      --highlight: #f2cc60;
+      --highlight-bg: rgba(242, 204, 96, 0.25);
+      --reading-bg: rgba(88, 166, 255, 0.22);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.65;
+    }
+    .container {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 20px 16px 80px;
+    }
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 16px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 14px;
+    }
+    header h1 {
+      margin: 0 0 4px;
+      font-size: 1.35rem;
+      color: var(--accent);
+    }
+    header p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 0.88rem;
+    }
+    .edge-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .btn {
+      padding: 8px 13px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      font-size: 0.88rem;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .btn:hover { border-color: var(--accent); color: var(--accent); }
+    .btn-edge {
+      background: #0078d4;
+      border-color: #0078d4;
+      color: #fff;
+      font-weight: 600;
+    }
+    .btn-edge:hover { background: #106ebe; color: #fff; }
+    .btn-primary {
+      background: var(--green);
+      border-color: rgba(240, 246, 252, 0.1);
+      color: #fff;
+      font-weight: 600;
+    }
+    .btn-primary:hover { background: var(--green-hover); color: #fff; }
+
+    .guide-box {
+      display: none;
+      background: rgba(0, 120, 212, 0.12);
+      border: 1px solid #0078d4;
+      border-radius: 10px;
+      padding: 12px 14px;
+      margin-bottom: 14px;
+      font-size: 0.88rem;
+    }
+    .guide-box.show { display: block; }
+
+    .search-box {
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      background: var(--bg);
+      padding: 12px 0;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 14px;
+    }
+    .input-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    input[type="text"] {
+      flex: 1;
+      min-width: 220px;
+      padding: 11px 14px;
+      font-size: 1rem;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      outline: none;
+    }
+    input[type="text"]:focus { border-color: var(--accent); }
+    .options {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      flex-wrap: wrap;
+      margin-top: 8px;
+      font-size: 0.86rem;
+      color: var(--muted);
+    }
+    .options label {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+    }
+    .tts-bar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      background: var(--card);
+      border: 1px solid var(--border);
+      padding: 10px 14px;
+      border-radius: 10px;
+      margin-bottom: 14px;
+    }
+    select {
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 6px 10px;
+      border-radius: 6px;
+      font-size: 0.85rem;
+      max-width: 240px;
+    }
+    .status {
+      font-size: 0.86rem;
+      color: var(--muted);
+      margin-bottom: 12px;
+    }
+    .file-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 18px;
+    }
+    .file-badge {
+      background: var(--card);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 4px 10px;
+      border-radius: 20px;
+      font-size: 0.82rem;
+      cursor: pointer;
+    }
+    .file-badge:hover, .file-badge.active {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+    .result-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px 16px;
+      margin-bottom: 14px;
+    }
+    .result-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--border);
+      gap: 8px;
+    }
+    .result-title {
+      font-weight: 600;
+      color: var(--accent);
+      text-decoration: none;
+      word-break: break-word;
+    }
+    .result-title:hover { text-decoration: underline; }
+    .match-count {
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+    .snippet {
+      font-size: 0.96rem;
+      padding: 6px 8px;
+      border-radius: 6px;
+      border-bottom: 1px dashed #262c34;
+      white-space: pre-wrap;
+      word-break: break-word;
+      cursor: pointer;
+    }
+    .snippet.reading {
+      background: var(--reading-bg);
+      border-left: 3px solid var(--accent);
+    }
+    .snippet:last-child { border-bottom: none; }
+    .line-num {
+      color: var(--muted);
+      font-size: 0.8rem;
+      margin-right: 8px;
+      user-select: none;
+    }
+    mark {
+      background: var(--highlight-bg);
+      color: var(--highlight);
+      padding: 0 2px;
+      border-radius: 3px;
+      font-weight: 600;
+    }
+  </style>
 </head>
-<body class="bg-slate-50 font-sans text-slate-800 min-h-screen flex flex-col justify-between">
+<body>
+  <div class="container">
+    <header>
+      <div>
+        <h1>Tra cứu & Nghe đọc: web-tinh-diem</h1>
+        <p>Kho của <strong>namnguyen7133-png</strong> — Tìm ký tự/từ khóa nhanh và đọc bằng Edge.</p>
+      </div>
+      <div class="edge-actions">
+        <button class="btn btn-edge" id="openEdgePcBtn" type="button">💻 Mở Edge (Máy tính)</button>
+        <button class="btn btn-edge" id="openEdgeMobileBtn" type="button">📱 Voice Aloud Edge (Điện thoại)</button>
+      </div>
+    </header>
 
-    <div>
-        <!-- Header -->
-        <header class="bg-gradient-to-r from-blue-700 via-indigo-700 to-purple-800 text-white py-6 shadow-md">
-            <div class="container mx-auto px-4">
-                <div class="flex flex-col md:flex-row justify-between items-center gap-4">
-                    <div>
-                        <h1 class="text-2xl md:text-3xl font-extrabold tracking-tight flex items-center gap-2">
-                            <i class="fa fa-star text-yellow-300"></i> HỆ THỐNG TÍNH ĐIỂM & QUẢN LÝ TỔNG HỢP
-                        </h1>
-                        <p class="text-xs md:text-sm text-blue-100 mt-1">Quản lý thành viên • Ghi nhận việc nhà • Sức khỏe • Lao động • Thuốc • Mục tiêu</p>
-                    </div>
-                    <!-- Quick Actions -->
-                    <div class="flex flex-wrap items-center gap-2">
-                        <button onclick="exportDataJSON()" class="bg-white/10 hover:bg-white/20 text-white text-xs md:text-sm px-3 py-2 rounded-lg border border-white/20 transition flex items-center gap-1.5" title="Xuất sao lưu dữ liệu">
-                            <i class="fa fa-download"></i> Sao lưu (JSON)
-                        </button>
-                        <label class="bg-white/10 hover:bg-white/20 text-white text-xs md:text-sm px-3 py-2 rounded-lg border border-white/20 transition flex items-center gap-1.5 cursor-pointer" title="Phục hồi dữ liệu từ file sao lưu">
-                            <i class="fa fa-upload"></i> Khôi phục
-                            <input type="file" id="importJsonFile" accept=".json" class="hidden" onchange="importDataJSON(event)">
-                        </label>
-                        <button onclick="clearAllDataConfirm()" class="bg-red-500/80 hover:bg-red-600 text-white text-xs md:text-sm px-3 py-2 rounded-lg transition flex items-center gap-1.5" title="Xóa toàn bộ">
-                            <i class="fa fa-trash"></i> Xóa tất cả
-                        </button>
-                    </div>
-                </div>
-            </div>
-        </header>
-
-        <!-- Thống kê tổng quan cố định -->
-        <section class="py-3 bg-white border-b border-slate-200 shadow-sm sticky top-0 z-20">
-            <div class="container mx-auto px-4">
-                <div class="flex flex-col md:flex-row justify-between items-center gap-3">
-                    <div class="flex items-center gap-2 w-full md:w-auto">
-                        <label class="text-xs font-semibold text-slate-500 uppercase tracking-wider whitespace-nowrap">Lọc xem người:</label>
-                        <select id="globalMemberFilter" onchange="renderAllTabViews()" class="w-full md:w-64 text-sm font-medium border-slate-300 rounded-lg px-3 py-1.5 bg-slate-50 border">
-                            <!-- Populated dynamically -->
-                        </select>
-                    </div>
-                    <div class="grid grid-cols-3 gap-2 w-full md:w-auto text-center">
-                        <div class="bg-emerald-50 border border-emerald-100 rounded-lg py-1.5 px-3">
-                            <span class="text-[10px] uppercase font-bold text-emerald-600 block">Tổng Điểm Cộng</span>
-                            <span id="statTongCong" class="text-base md:text-xl font-extrabold text-emerald-600">0</span>
-                        </div>
-                        <div class="bg-rose-50 border border-rose-100 rounded-lg py-1.5 px-3">
-                            <span class="text-[10px] uppercase font-bold text-rose-600 block">Tổng Trừ / Đã Dùng</span>
-                            <span id="statTongTru" class="text-base md:text-xl font-extrabold text-rose-600">0</span>
-                        </div>
-                        <div class="bg-blue-50 border border-blue-100 rounded-lg py-1.5 px-3">
-                            <span class="text-[10px] uppercase font-bold text-blue-700 block">Tích Lũy Còn Lại</span>
-                            <span id="statTichLuy" class="text-base md:text-xl font-extrabold text-blue-700">0</span>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </section>
-
-        <!-- Main Content Wrapper -->
-        <main class="container mx-auto px-4 py-6">
-
-            <!-- Notification Toast / Alert Box -->
-            <div id="alertBox" class="hidden mb-4 p-4 rounded-xl border flex items-center justify-between text-sm transition-all duration-300">
-                <span id="alertMessage" class="font-medium"></span>
-                <button onclick="hideAlert()" class="text-slate-400 hover:text-slate-600 ml-4">
-                    <i class="fa fa-times"></i>
-                </button>
-            </div>
-
-            <!-- Thanh điều hướng Tab -->
-            <div class="flex flex-wrap gap-2 mb-6 border-b border-slate-200 pb-2">
-                <button class="tab-btn active px-4 py-2.5 rounded-lg border font-semibold text-sm flex items-center gap-2" data-tab="tab-nguoi">
-                    <i class="fa fa-users text-blue-600"></i> Tab 1: Thành viên & Bảng điểm
-                </button>
-                <button class="tab-btn px-4 py-2.5 rounded-lg border font-semibold text-sm flex items-center gap-2 bg-white text-slate-700" data-tab="tab-viec">
-                    <i class="fa fa-check-square-o text-emerald-600"></i> Tab 2: Việc nhà & Hành vi
-                </button>
-                <button class="tab-btn px-4 py-2.5 rounded-lg border font-semibold text-sm flex items-center gap-2 bg-white text-slate-700" data-tab="tab-sucKhoe">
-                    <i class="fa fa-heartbeat text-pink-600"></i> Tab 3: Chăm sóc & Sức khỏe
-                </button>
-                <button class="tab-btn px-4 py-2.5 rounded-lg border font-semibold text-sm flex items-center gap-2 bg-white text-slate-700" data-tab="tab-thuoc">
-                    <i class="fa fa-medkit text-red-600"></i> Tab 4: Thuốc & Y tế
-                </button>
-                <button class="tab-btn px-4 py-2.5 rounded-lg border font-semibold text-sm flex items-center gap-2 bg-white text-slate-700" data-tab="tab-laoDong">
-                    <i class="fa fa-briefcase text-purple-600"></i> Tab 5: Lao động & Mua sắm
-                </button>
-                <button class="tab-btn px-4 py-2.5 rounded-lg border font-semibold text-sm flex items-center gap-2 bg-white text-slate-700" data-tab="tab-mucTieu">
-                    <i class="fa fa-bullseye text-amber-600"></i> Tab 6: Mục tiêu & Đổi thưởng
-                </button>
-            </div>
-
-            <!-- ==================== TAB 1: THÀNH VIÊN & BẢNG ĐIỂM ==================== -->
-            <div id="tab-nguoi" class="tab-content active space-y-6">
-                <!-- Form Thêm & Import danh sách -->
-                <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
-                    <!-- Thêm thủ công -->
-                    <div class="bg-white p-5 rounded-xl card-shadow border border-slate-100">
-                        <h3 class="text-base font-bold text-slate-800 mb-3 flex items-center gap-2">
-                            <i class="fa fa-user-plus text-blue-600"></i> Thêm thành viên mới
-                        </h3>
-                        <div class="space-y-3">
-                            <div>
-                                <label class="block text-xs font-semibold text-slate-600 mb-1">Họ và tên *</label>
-                                <input type="text" id="inputTenNguoi" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm" placeholder="VD: Nguyễn Văn A">
-                            </div>
-                            <div>
-                                <label class="block text-xs font-semibold text-slate-600 mb-1">Ghi chú (Tùy chọn)</label>
-                                <input type="text" id="inputGhiChuNguoi" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm" placeholder="VD: Con trai lớn, Nhân viên...">
-                            </div>
-                            <button onclick="themThanhVienThuCong()" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-medium py-2 rounded-lg text-sm transition flex items-center justify-center gap-2">
-                                <i class="fa fa-plus"></i> Thêm vào danh sách
-                            </button>
-                        </div>
-                    </div>
-
-                    <!-- Import từ TXT -->
-                    <div class="bg-white p-5 rounded-xl card-shadow border border-slate-100">
-                        <h3 class="text-base font-bold text-slate-800 mb-3 flex items-center gap-2">
-                            <i class="fa fa-file-text-o text-emerald-600"></i> Nhập danh sách từ File (.txt)
-                        </h3>
-                        <p class="text-xs text-slate-500 mb-3">Mỗi tên thành viên nằm trên một dòng hoặc cách nhau bởi dấu phẩy trong file TXT.</p>
-                        <div class="space-y-3">
-                            <input type="file" id="fileTxtInput" accept=".txt" class="block w-full text-xs text-slate-500 file:mr-3 file:py-2 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-emerald-50 file:text-emerald-700 hover:file:bg-emerald-100">
-                            <button onclick="importDanhSachTxt()" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-medium py-2 rounded-lg text-sm transition flex items-center justify-center gap-2">
-                                <i class="fa fa-upload"></i> Xử lý nhập file TXT
-                            </button>
-                        </div>
-                    </div>
-
-                    <!-- Nhập danh sách văn bản trực tiếp -->
-                    <div class="bg-white p-5 rounded-xl card-shadow border border-slate-100">
-                        <h3 class="text-base font-bold text-slate-800 mb-3 flex items-center gap-2">
-                            <i class="fa fa-align-left text-purple-600"></i> Nhập nhanh nhiều tên
-                        </h3>
-                        <div class="space-y-2">
-                            <textarea id="textareaDanhSachTen" rows="2" class="w-full p-2 border border-slate-300 rounded-lg text-xs" placeholder="Dán danh sách tên ở đây (mỗi dòng 1 tên)..."></textarea>
-                            <button onclick="importDanhSachTuTextarea()" class="w-full bg-purple-600 hover:bg-purple-700 text-white font-medium py-1.5 rounded-lg text-xs transition flex items-center justify-center gap-1.5">
-                                <i class="fa fa-plus-circle"></i> Thêm nhanh hàng loạt
-                            </button>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Bảng tổng hợp điểm thành viên từ Tab 1 -->
-                <div class="bg-white rounded-xl card-shadow border border-slate-100 p-5">
-                    <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-2 mb-4">
-                        <div>
-                            <h3 class="text-lg font-bold text-slate-800"><i class="fa fa-list text-blue-600 mr-2"></i>Bảng Điểm Tổng Hợp Thành Viên</h3>
-                            <p class="text-xs text-slate-500">Danh sách thành viên gốc dùng chung cho toàn bộ các Tab tính điểm khác.</p>
-                        </div>
-                        <span id="memberCountBadge" class="bg-blue-100 text-blue-800 text-xs font-semibold px-3 py-1 rounded-full">0 thành viên</span>
-                    </div>
-
-                    <div class="overflow-x-auto">
-                        <table class="w-full text-sm text-left border-collapse">
-                            <thead>
-                                <tr class="bg-slate-100 text-slate-700 text-xs uppercase font-semibold border-b">
-                                    <th class="p-3">#</th>
-                                    <th class="p-3">Họ và tên</th>
-                                    <th class="p-3">Ghi chú</th>
-                                    <th class="p-3 text-right text-emerald-600">Điểm cộng</th>
-                                    <th class="p-3 text-right text-rose-600">Điểm trừ / Dùng</th>
-                                    <th class="p-3 text-right text-blue-700 font-bold">Tích lũy</th>
-                                    <th class="p-3 text-center">Thao tác</th>
-                                </tr>
-                            </thead>
-                            <tbody id="memberTableBody" class="divide-y divide-slate-100">
-                                <!-- Rendered dynamically -->
-                            </tbody>
-                        </table>
-                    </div>
-                </div>
-            </div>
-
-            <!-- ==================== TAB 2: VIỆC NHÀ & HÀNH VI ==================== -->
-            <div id="tab-viec" class="tab-content space-y-6">
-                <div class="bg-white p-6 rounded-xl card-shadow border border-slate-100">
-                    <h3 class="text-lg font-bold text-slate-800 mb-4 flex items-center gap-2">
-                        <i class="fa fa-home text-emerald-600"></i> Ghi Nhận Việc Nhà & Hành Vi
-                    </h3>
-
-                    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-4">
-                        <div>
-                            <label class="block text-xs font-semibold text-slate-600 mb-1">Người thực hiện *</label>
-                            <select id="t2_selectNguoi" class="select-member-dropdown w-full px-3 py-2 border border-slate-300 rounded-lg text-sm bg-slate-50">
-                                <!-- Populated dynamically -->
-                            </select>
-                        </div>
-
-                        <div>
-                            <label class="block text-xs font-semibold text-slate-600 mb-1">Chọn việc mẫu nhanh</label>
-                            <select id="t2_selectMauViec" onchange="chonMauViecTab2()" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm">
-                                <option value="">-- Chọn danh mục có sẵn --</option>
-                                <optgroup label="Việc nhà (+Điểm)">
-                                    <option value="Quét nhà & Lau nhà|10">Quét nhà & Lau nhà (+10)</option>
-                                    <option value="Rửa bát đĩa|10">Rửa bát đĩa sạch (+10)</option>
-                                    <option value="Thu & Phơi quần áo|10">Thu & Phơi quần áo (+10)</option>
-                                    <option value="Đổ rác & Thay túi rác|5">Đổ rác & Thay túi rác (+5)</option>
-                                    <option value="Sắp xếp đồ đạc gọn gàng|10">Sắp xếp đồ đạc gọn gàng (+10)</option>
-                                    <option value="Tự chuẩn bị sách vở / Bài tập|15">Tự chuẩn bị sách vở / Bài tập (+15)</option>
-                                    <option value="Nấu cơm / Chuẩn bị bữa ăn|20">Nấu cơm / Chuẩn bị bữa ăn (+20)</option>
-                                    <option value="Chăm sóc cây cảnh / Vật nuôi|10">Chăm sóc cây cảnh / Vật nuôi (+10)</option>
-                                </optgroup>
-                                <optgroup label="Hành vi tốt (+Điểm)">
-                                    <option value="Đi học đúng giờ & Ngoan ngoãn|10">Đi học đúng giờ & Ngoan ngoãn (+10)</option>
-                                    <option value="Được thầy cô tuyên dương|20">Được thầy cô tuyên dương (+20)</option>
-                                    <option value="Giúp đỡ bạn bè / Người thân|15">Giúp đỡ bạn bè / Người thân (+15)</option>
-                                </optgroup>
-                                <optgroup label="Hành vi chưa tốt (-Điểm)">
-                                    <option value="Trì hoãn công việc / Bài tập|-10">Trì hoãn công việc / Bài tập (-10)</option>
-                                    <option value="Không dọn đồ sau khi dùng|-10">Không dọn đồ sau khi dùng (-10)</option>
-                                    <option value="Nói dối / Cãi lời|-20">Nói dối / Cãi lời (-20)</option>
-                                    <option value="Sử dụng điện thoại quá giờ|-15">Sử dụng điện thoại quá giờ (-15)</option>
-                                </optgroup>
-                            </select>
-                        </div>
-
-                        <div>
-                            <label class="block text-xs font-semibold text-slate-600 mb-1">Nội dung công việc / Hành vi *</label>
-                            <input type="text" id="t2_tenViec" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm" placeholder="VD: Dọn phòng riêng">
-                        </div>
-
-                        <div>
-                            <label class="block text-xs font-semibold text-slate-600 mb-1">Số điểm (+ Cộng / - Trừ) *</label>
-                            <input type="number" id="t2_diemViec" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm" placeholder="VD: 10 hoặc -5">
-                        </div>
-                    </div>
-
-                    <div class="flex justify-end">
-                        <button onclick="themGhiNhanTab2()" class="bg-emerald-600 hover:bg-emerald-700 text-white font-medium px-6 py-2 rounded-lg text-sm transition flex items-center gap-2">
-                            <i class="fa fa-check"></i> Ghi Nhận Điểm
-                        </button>
-                    </div>
-                </div>
-
-                <!-- Lịch sử Tab 2 -->
-                <div class="bg-white rounded-xl card-shadow border border-slate-100 p-5">
-                    <h4 class="font-bold text-slate-800 mb-3 text-sm flex items-center justify-between">
-                        <span><i class="fa fa-history text-slate-500 mr-2"></i>Lịch sử ghi nhận việc nhà & hành vi</span>
-                    </h4>
-                    <div class="overflow-x-auto max-h-80">
-                        <table class="w-full text-sm text-left border-collapse">
-                            <thead class="bg-slate-50 sticky top-0 text-xs uppercase font-semibold text-slate-600 border-b">
-                                <tr>
-                                    <th class="p-2.5">Thời gian</th>
-                                    <th class="p-2.5">Thành viên</th>
-                                    <th class="p-2.5">Nội dung việc / hành vi</th>
-                                    <th class="p-2.5 text-right">Số điểm</th>
-                                    <th class="p-2.5 text-center w-16">Xóa</th>
-                                </tr>
-                            </thead>
-                            <tbody id="t2_historyBody" class="divide-y divide-slate-100">
-                                <!-- Populated dynamically -->
-                            </tbody>
-                        </table>
-                    </div>
-                </div>
-            </div>
-
-            <!-- ==================== TAB 3: CHĂM SÓC & SỨC KHỎE ==================== -->
-            <div id="tab-sucKhoe" class="tab-content space-y-6">
-                <div class="bg-white p-6 rounded-xl card-shadow border border-slate-100">
-                    <h3 class="text-lg font-bold text-slate-800 mb-4 flex items-center gap-2">
-                        <i class="fa fa-heartbeat text-pink-600"></i> Chăm Sóc & Sức Khỏe (Cộng Điểm)
-                    </h3>
-
-                    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-4">
-                        <div>
-                            <label class="block text-xs font-semibold text-slate-600 mb-1">Người thực hiện chăm sóc *</label>
-                            <select id="t3_selectNguoi" class="select-member-dropdown w-full px-3 py-2 border border-slate-300 rounded-lg text-sm bg-slate-50">
-                                <!-- Populated dynamically -->
-                            </select>
-                        </div>
-
-                        <div>
-                            <label class="block text-xs font-semibold text-slate-600 mb-1">Loại ca / Hoạt động *</label>
-                            <select id="t3_selectLoaiCS" onchange="tinhDiemGoiYT3()" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm">
-                                <option value="500">Ca ngày (8h-12h) — 500 điểm</option>
-                                <option value="600">Ca ngày cao điểm — 600 điểm</option>
-                                <option value="700">Ca đêm trực bệnh — 700 điểm</option>
-                                <option value="800">Ca đêm cao điểm — 800 điểm</option>
-                                <option value="60">Hỗ trợ chăm sóc theo giờ — 60 điểm/giờ</option>
-                                <option value="100">Lau người, thay đồ y tế — 100 điểm/lần</option>
-                                <option value="50">Đút cơm / Hỗ trợ ăn uống — 50 điểm/bữa</option>
-                                <option value="40">Đưa đón đi khám bệnh — 40 điểm/lượt</option>
-                            </select>
-                        </div>
-
-                        <div>
-                            <label class="block text-xs font-semibold text-slate-600 mb-1">Số lượng / Số giờ</label>
-                            <input type="number" id="t3_soLuong" value="1" min="1" onchange="tinhDiemGoiYT3()" onkeyup="tinhDiemGoiYT3()" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm">
-                        </div>
-
-                        <div>
-                            <label class="block text-xs font-semibold text-slate-600 mb-1">Tổng điểm cộng tính toán</label>
-                            <input type="number" id="t3_diemTinh" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm bg-pink-50 font-bold text-pink-700" readonly>
-                        </div>
-                    </div>
-
-                    <div class="flex justify-end">
-                        <button onclick="themGhiNhanTab3()" class="bg-pink-600 hover:bg-pink-700 text-white font-medium px-6 py-2 rounded-lg text-sm transition flex items-center gap-2">
-                            <i class="fa fa-plus"></i> Ghi Nhận Điểm Chăm Sóc
-                        </button>
-                    </div>
-                </div>
-
-                <!-- Lịch sử Tab 3 -->
-                <div class="bg-white rounded-xl card-shadow border border-slate-100 p-5">
-                    <h4 class="font-bold text-slate-800 mb-3 text-sm flex items-center justify-between">
-                        <span><i class="fa fa-history text-slate-500 mr-2"></i>Lịch sử hoạt động chăm sóc & sức khỏe</span>
-                    </h4>
-                    <div class="overflow-x-auto max-h-80">
-                        <table class="w-full text-sm text-left border-collapse">
-                            <thead class="bg-slate-50 sticky top-0 text-xs uppercase font-semibold text-slate-600 border-b">
-                                <tr>
-                                    <th class="p-2.5">Thời gian</th>
-                                    <th class="p-2.5">Người chăm sóc</th>
-                                    <th class="p-2.5">Nội dung chăm sóc</th>
-                                    <th class="p-2.5 text-center">Số lượng</th>
-                                    <th class="p-2.5 text-right text-emerald-600 font-bold">Điểm cộng</th>
-                                    <th class="p-2.5 text-center w-16">Xóa</th>
-                                </tr>
-                            </thead>
-                            <tbody id="t3_historyBody" class="divide-y divide-slate-100">
-                                <!-- Populated dynamically -->
-                            </tbody>
-                        </table>
-                    </div>
-                </div>
-            </div>
-
-            <!-- ==================== TAB 4: THUỐC & VẬT TƯ Y TẾ ==================== -->
-            <div id="tab-thuoc" class="tab-content space-y-6">
-                <div class="bg-white p-6 rounded-xl card-shadow border border-slate-100">
-                    <h3 class="text-lg font-bold text-slate-800 mb-4 flex items-center gap-2">
-                        <i class="fa fa-medkit text-red-600"></i> Quản Lý Mua Thuốc & Vật Tư (Trừ Điểm Tích Lũy)
-                    </h3>
-
-                    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-4">
-                        <div>
-                            <label class="block text-xs font-semibold text-slate-600 mb-1">Thành viên chi mua / Dùng *</label>
-                            <select id="t4_selectNguoi" class="select-member-dropdown w-full px-3 py-2 border border-slate-300 rounded-lg text-sm bg-slate-50">
-                                <!-- Populated dynamically -->
-                            </select>
-                        </div>
-
-                        <div>
-                            <label class="block text-xs font-semibold text-slate-600 mb-1">Loại thuốc / Vật tư</label>
-                            <select id="t4_loaiThuoc" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm">
-                                <option value="Thuốc Tây Y">Thuốc Tây Y (Kháng sinh, bổ, hạ sốt...)</option>
-                                <option value="Thuốc Đông Y">Thuốc Đông Y / Thuốc sắc</option>
-                                <option value="Vật tư Y tế">Vật tư Y tế (Bông gạc, khẩu trang, máy đo...)</option>
-                                <option value="Thực phẩm chức năng">Thực phẩm chức năng / Bổ dưỡng</option>
-                            </select>
-                        </div>
-
-                        <div>
-                            <label class="block text-xs font-semibold text-slate-600 mb-1">Tên thuốc / Hàng hóa *</label>
-                            <input type="text" id="t4_tenThuoc" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm" placeholder="VD: Amoxicilin, Khẩu trang...">
-                        </div>
-
-                        <div>
-                            <label class="block text-xs font-semibold text-slate-600 mb-1">Số lượng & Đơn vị</label>
-                            <input type="text" id="t4_soLuong" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm" placeholder="VD: 2 hộp, 5 thang...">
-                        </div>
-                    </div>
-
-                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
-                        <div>
-                            <label class="block text-xs font-semibold text-slate-600 mb-1">Chi phí (Nghìn VNĐ = Điểm trừ) *</label>
-                            <input type="number" id="t4_chiPhi" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm" placeholder="VD: 150 (Tương đương trừ 150 điểm)">
-                        </div>
-                        <div class="flex items-end">
-                            <button onclick="themGhiNhanTab4()" class="w-full bg-red-600 hover:bg-red-700 text-white font-medium py-2 rounded-lg text-sm transition flex items-center justify-center gap-2">
-                                <i class="fa fa-shopping-cart"></i> Ghi Nhận Đã Mua (Trừ Điểm)
-                            </button>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Lịch sử Tab 4 -->
-                <div class="bg-white rounded-xl card-shadow border border-slate-100 p-5">
-                    <h4 class="font-bold text-slate-800 mb-3 text-sm flex items-center justify-between">
-                        <span><i class="fa fa-history text-slate-500 mr-2"></i>Lịch sử mua thuốc & vật tư y tế</span>
-                    </h4>
-                    <div class="overflow-x-auto max-h-80">
-                        <table class="w-full text-sm text-left border-collapse">
-                            <thead class="bg-slate-50 sticky top-0 text-xs uppercase font-semibold text-slate-600 border-b">
-                                <tr>
-                                    <th class="p-2.5">Thời gian</th>
-                                    <th class="p-2.5">Người mua / Dùng</th>
-                                    <th class="p-2.5">Tên thuốc / Loại</th>
-                                    <th class="p-2.5 text-center">Số lượng</th>
-                                    <th class="p-2.5 text-right text-rose-600 font-bold">Điểm trừ</th>
-                                    <th class="p-2.5 text-center w-16">Xóa</th>
-                                </tr>
-                            </thead>
-                            <tbody id="t4_historyBody" class="divide-y divide-slate-100">
-                                <!-- Populated dynamically -->
-                            </tbody>
-                        </table>
-                    </div>
-                </div>
-            </div>
-
-            <!-- ==================== TAB 5: LAO ĐỘNG & MUA SẮM ==================== -->
-            <div id="tab-laoDong" class="tab-content space-y-6">
-                <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-                    <!-- Khối 1: Ghi nhận Lao Động / Thu Nhập (+) -->
-                    <div class="bg-white p-5 rounded-xl card-shadow border border-slate-100 space-y-3">
-                        <h3 class="text-base font-bold text-slate-800 flex items-center gap-2">
-                            <i class="fa fa-briefcase text-purple-600"></i> Ghi Nhận Lao Động / Thu Nhập (+Điểm)
-                        </h3>
-                        <div>
-                            <label class="block text-xs font-semibold text-slate-600 mb-1">Người lao động *</label>
-                            <select id="t5_selectNguoiLaoDong" class="select-member-dropdown w-full px-3 py-2 border border-slate-300 rounded-lg text-sm bg-slate-50">
-                                <!-- Populated dynamically -->
-                            </select>
-                        </div>
-                        <div>
-                            <label class="block text-xs font-semibold text-slate-600 mb-1">Tên công việc / Nghề nghiệp *</label>
-                            <input type="text" id="t5_tenCongViec" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm" placeholder="VD: Lương tháng / Công việc ngoài">
-                        </div>
-                        <div>
-                            <label class="block text-xs font-semibold text-slate-600 mb-1">Số điểm thưởng (+Điểm = VNĐ / 1000) *</label>
-                            <input type="number" id="t5_diemLaoDong" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm" placeholder="VD: 5000">
-                        </div>
-                        <button onclick="themLaoDongTab5()" class="w-full bg-purple-600 hover:bg-purple-700 text-white font-medium py-2 rounded-lg text-sm transition flex items-center justify-center gap-2">
-                            <i class="fa fa-plus-circle"></i> Cộng Điểm Lao Động
-                        </button>
-                    </div>
-
-                    <!-- Khối 2: Ghi nhận Mua Sắm Kinh Doanh (-) -->
-                    <div class="bg-white p-5 rounded-xl card-shadow border border-slate-100 space-y-3">
-                        <h3 class="text-base font-bold text-slate-800 flex items-center gap-2">
-                            <i class="fa fa-shopping-bag text-amber-600"></i> Mua Sắm & Chi Tiêu Kinh Doanh (-Điểm)
-                        </h3>
-                        <div>
-                            <label class="block text-xs font-semibold text-slate-600 mb-1">Người thực hiện mua *</label>
-                            <select id="t5_selectNguoiMuaSam" class="select-member-dropdown w-full px-3 py-2 border border-slate-300 rounded-lg text-sm bg-slate-50">
-                                <!-- Populated dynamically -->
-                            </select>
-                        </div>
-                        <div>
-                            <label class="block text-xs font-semibold text-slate-600 mb-1">Mặt hàng / Thiết bị mua *</label>
-                            <input type="text" id="t5_tenMatHang" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm" placeholder="VD: Bàn ghế, Tủ kệ kinh doanh">
-                        </div>
-                        <div>
-                            <label class="block text-xs font-semibold text-slate-600 mb-1">Giá trị quy đổi điểm trừ *</label>
-                            <input type="number" id="t5_diemMuaSam" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm" placeholder="VD: 1200">
-                        </div>
-                        <button onclick="themMuaSamTab5()" class="w-full bg-amber-600 hover:bg-amber-700 text-white font-medium py-2 rounded-lg text-sm transition flex items-center justify-center gap-2">
-                            <i class="fa fa-minus-circle"></i> Trừ Điểm Mua Sắm
-                        </button>
-                    </div>
-                </div>
-
-                <!-- Lịch sử Tab 5 -->
-                <div class="bg-white rounded-xl card-shadow border border-slate-100 p-5">
-                    <h4 class="font-bold text-slate-800 mb-3 text-sm flex items-center justify-between">
-                        <span><i class="fa fa-history text-slate-500 mr-2"></i>Lịch sử lao động & mua sắm kinh doanh</span>
-                    </h4>
-                    <div class="overflow-x-auto max-h-80">
-                        <table class="w-full text-sm text-left border-collapse">
-                            <thead class="bg-slate-50 sticky top-0 text-xs uppercase font-semibold text-slate-600 border-b">
-                                <tr>
-                                    <th class="p-2.5">Thời gian</th>
-                                    <th class="p-2.5">Thành viên</th>
-                                    <th class="p-2.5">Nội dung</th>
-                                    <th class="p-2.5">Loại</th>
-                                    <th class="p-2.5 text-right font-bold">Số điểm</th>
-                                    <th class="p-2.5 text-center w-16">Xóa</th>
-                                </tr>
-                            </thead>
-                            <tbody id="t5_historyBody" class="divide-y divide-slate-100">
-                                <!-- Populated dynamically -->
-                            </tbody>
-                        </table>
-                    </div>
-                </div>
-            </div>
-
-            <!-- ==================== TAB 6: MỤC TIÊU & ĐỔI THƯỞNG ==================== -->
-            <div id="tab-mucTieu" class="tab-content space-y-6">
-                <!-- Tạo Mục Tiêu Mới -->
-                <div class="bg-white p-6 rounded-xl card-shadow border border-slate-100">
-                    <h3 class="text-lg font-bold text-slate-800 mb-4 flex items-center gap-2">
-                        <i class="fa fa-bullseye text-amber-600"></i> Thiết Lập Mục Tiêu & Đổi Thưởng Mới
-                    </h3>
-
-                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-4">
-                        <div>
-                            <label class="block text-xs font-semibold text-slate-600 mb-1">Gán cho thành viên nào *</label>
-                            <select id="t6_selectNguoi" class="select-member-dropdown w-full px-3 py-2 border border-slate-300 rounded-lg text-sm bg-slate-50">
-                                <!-- Populated dynamically -->
-                            </select>
-                        </div>
-
-                        <div>
-                            <label class="block text-xs font-semibold text-slate-600 mb-1">Tên mục tiêu / Phần thưởng *</label>
-                            <input type="text" id="t6_tenMucTieu" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm" placeholder="VD: Xe đạp mới, Mua điện thoại...">
-                        </div>
-
-                        <div>
-                            <label class="block text-xs font-semibold text-slate-600 mb-1">Số điểm cần đạt *</label>
-                            <input type="number" id="t6_diemCanDat" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm" placeholder="VD: 2000">
-                        </div>
-                    </div>
-
-                    <div class="flex justify-end">
-                        <button onclick="themMucTieuTab6()" class="bg-amber-600 hover:bg-amber-700 text-white font-medium px-6 py-2 rounded-lg text-sm transition flex items-center gap-2">
-                            <i class="fa fa-flag"></i> Tạo Mục Tiêu
-                        </button>
-                    </div>
-                </div>
-
-                <!-- Danh sách Mục Tiêu & Tiến Độ -->
-                <div class="bg-white rounded-xl card-shadow border border-slate-100 p-5">
-                    <h4 class="font-bold text-slate-800 mb-4 text-base flex items-center gap-2">
-                        <i class="fa fa-tasks text-blue-600"></i> Bảng Tiến Độ Mục Tiêu Cá Nhân
-                    </h4>
-
-                    <div id="t6_goalListContainer" class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                        <!-- Populated dynamically -->
-                    </div>
-                </div>
-            </div>
-
-        </main>
+    <div class="guide-box" id="guideBox">
+      <strong>Hướng dẫn bật Đọc to (Voice Aloud) trên Edge:</strong><br/>
+      • <strong>Máy tính:</strong> Nhấn <code>Ctrl + Shift + U</code> hoặc bấm biểu tượng chữ <b>A</b> có sóng âm ở thanh địa chỉ.<br/>
+      • <strong>Điện thoại:</strong> Link đã được sao chép & thử mở bằng Microsoft Edge; bấm <b>Menu (☰ / ...)</b> ở thanh dưới → chọn <b>Đọc to (Read aloud)</b>.
     </div>
 
-    <!-- Footer -->
-    <footer class="bg-slate-800 text-slate-400 py-4 text-center text-xs mt-12 border-t border-slate-700">
-        <div class="container mx-auto px-4">
-            <p>© 2026 Hệ Thống Tính Điểm Toàn Diện — Dữ liệu được lưu trữ an toàn trên trình duyệt của bạn (LocalStorage).</p>
-        </div>
-    </footer>
+    <div class="tts-bar">
+      <button class="btn btn-primary" id="playBtn" type="button">▶ Đọc nội dung</button>
+      <button class="btn" id="pauseBtn" type="button">⏸ Tạm dừng</button>
+      <button class="btn" id="stopBtn" type="button">⏹ Dừng</button>
+      <select id="voiceSelect"></select>
+      <select id="rateSelect">
+        <option value="0.85">0.85x</option>
+        <option value="1" selected>1.0x</option>
+        <option value="1.15">1.15x</option>
+        <option value="1.3">1.3x</option>
+      </select>
+    </div>
 
-    <!-- JavaScript Application Logic -->
-    <script>
-        // Key lưu trữ localStorage
-        const STORAGE_KEY = 'he_thong_tinh_diem_data_v2';
+    <div class="search-box">
+      <div class="input-row">
+        <input type="text" id="searchInput" placeholder="Nhập từ khóa hoặc ký tự cần tìm..." autocomplete="off" />
+        <button class="btn" id="clearBtn" type="button">Xóa</button>
+      </div>
+      <div class="options">
+        <label><input type="checkbox" id="ignoreAccents" checked /> Tìm không phân biệt dấu tiếng Việt</label>
+        <label><input type="checkbox" id="caseSensitive" /> Phân biệt chữ HOA / thường</label>
+      </div>
+    </div>
 
-        // Cấu trúc Dữ liệu chính của Ứng dụng
-        let appData = {
-            members: [], // { id, name, note, createdAt }
-            logs: [],    // { id, memberId, memberName, tab, title, points, type: 'plus'|'minus', timestamp }
-            goals: []    // { id, memberId, memberName, title, targetPoints, isCompleted: false, completedAt }
+    <div class="status" id="status">Đang tải danh sách tệp từ GitHub...</div>
+    <div class="file-list" id="fileList"></div>
+    <div id="results"></div>
+  </div>
+
+  <script>
+    const OWNER = "namnguyen7133-png";
+    const REPO = "web-tinh-diem";
+    const BRANCH = "main";
+    const IGNORE_FILES = new Set(["index.html", "README.md", ".gitignore"]);
+
+    const searchInput = document.getElementById("searchInput");
+    const ignoreAccentsEl = document.getElementById("ignoreAccents");
+    const caseSensitiveEl = document.getElementById("caseSensitive");
+    const statusEl = document.getElementById("status");
+    const fileListEl = document.getElementById("fileList");
+    const resultsEl = document.getElementById("results");
+    const clearBtn = document.getElementById("clearBtn");
+    const guideBox = document.getElementById("guideBox");
+
+    const openEdgePcBtn = document.getElementById("openEdgePcBtn");
+    const openEdgeMobileBtn = document.getElementById("openEdgeMobileBtn");
+    const playBtn = document.getElementById("playBtn");
+    const pauseBtn = document.getElementById("pauseBtn");
+    const stopBtn = document.getElementById("stopBtn");
+    const voiceSelect = document.getElementById("voiceSelect");
+    const rateSelect = document.getElementById("rateSelect");
+
+    openEdgePcBtn.onclick = () => {
+      guideBox.classList.add("show");
+      window.location.href = "microsoft-edge:" + window.location.href;
+    };
+
+    openEdgeMobileBtn.onclick = async () => {
+      const url = window.location.href;
+      try { await navigator.clipboard.writeText(url); } catch (_) {}
+      guideBox.classList.add("show");
+      if (/Android/i.test(navigator.userAgent)) {
+        window.location.href = "intent://" + url.replace(/^https?:\/\//, "") + "#Intent;scheme=https;package=com.microsoft.emmx;end";
+      } else {
+        window.location.href = "microsoft-edge:" + url;
+      }
+    };
+
+    let docs = [];
+    let selectedFile = null;
+    let voices = [];
+    let isReading = false;
+    let currentLineIdx = 0;
+
+    function loadVoices() {
+      voices = speechSynthesis.getVoices();
+      voiceSelect.innerHTML = "";
+      const viVoices = voices.filter(v => v.lang.toLowerCase().includes("vi"));
+      const list = viVoices.length ? viVoices : voices;
+      list.forEach(v => {
+        const opt = document.createElement("option");
+        opt.value = v.name;
+        opt.textContent = `${v.name} (${v.lang})`;
+        if (v.name.includes("HoaiMy") || v.name.includes("NamMinh")) opt.selected = true;
+        voiceSelect.appendChild(opt);
+      });
+    }
+    loadVoices();
+    if (typeof speechSynthesis !== "undefined") speechSynthesis.onvoiceschanged = loadVoices;
+
+    function removeAccents(str) {
+      return str.normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/đ/g, "d").replace(/Đ/g, "D");
+    }
+
+    function escapeHtml(str) {
+      return str.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+    }
+
+    function highlightText(line, query, ignoreAccents, caseSensitive) {
+      if (!query) return escapeHtml(line);
+      const normLine = ignoreAccents ? removeAccents(line) : line;
+      const normQuery = ignoreAccents ? removeAccents(query) : query;
+      const haystack = caseSensitive ? normLine : normLine.toLowerCase();
+      const needle = caseSensitive ? normQuery : normQuery.toLowerCase();
+      if (!needle) return escapeHtml(line);
+
+      let result = "", i = 0;
+      while (i < line.length) {
+        const idx = haystack.indexOf(needle, i);
+        if (idx === -1) {
+          result += escapeHtml(line.slice(i));
+          break;
+        }
+        result += escapeHtml(line.slice(i, idx));
+        result += `<mark>${escapeHtml(line.slice(idx, idx + needle.length))}</mark>`;
+        i = idx + needle.length;
+      }
+      return result;
+    }
+
+    async function loadRepoFiles() {
+      try {
+        const apiUrl = `https://api.github.com/repos/${OWNER}/${REPO}/git/trees/${BRANCH}?recursive=1`;
+        const res = await fetch(apiUrl);
+        if (!res.ok) throw new Error("Không thể tải cây thư mục từ GitHub API.");
+        const data = await res.json();
+
+        const files = (data.tree || []).filter(
+          item => item.type === "blob" && !IGNORE_FILES.has(item.path)
+        );
+
+        statusEl.textContent = `Đang tải ${files.length} tệp...`;
+
+        docs = await Promise.all(
+          files.map(async f => {
+            const encoded = encodeURIComponent(f.path).replace(/%2F/g, "/");
+            const rawUrl = `https://raw.githubusercontent.com/${OWNER}/${REPO}/${BRANCH}/${encoded}`;
+            const htmlUrl = `https://github.com/${OWNER}/${REPO}/blob/${BRANCH}/${encoded}`;
+            const textRes = await fetch(rawUrl);
+            const text = textRes.ok ? await textRes.text() : "";
+            return { name: f.path, htmlUrl, lines: text.split(/\r?\n/) };
+          })
+        );
+
+        if (docs.length > 0) selectedFile = docs[0].name;
+        statusEl.textContent = `Đã tải xong ${docs.length} tệp. Nhập ký tự/từ khóa để tìm kiếm.`;
+        renderFileBadges();
+        renderResults();
+      } catch (err) {
+        statusEl.textContent = "Lỗi: " + err.message;
+      }
+    }
+
+    function renderFileBadges() {
+      fileListEl.innerHTML = "";
+      const allBtn = document.createElement("span");
+      allBtn.className = "file-badge" + (selectedFile === null ? " active" : "");
+      allBtn.textContent = `Tất cả (${docs.length})`;
+      allBtn.onclick = () => { selectedFile = null; renderFileBadges(); renderResults(); };
+      fileListEl.appendChild(allBtn);
+
+      docs.forEach(doc => {
+        const badge = document.createElement("span");
+        badge.className = "file-badge" + (selectedFile === doc.name ? " active" : "");
+        badge.textContent = doc.name;
+        badge.onclick = () => {
+          stopReading();
+          selectedFile = selectedFile === doc.name ? null : doc.name;
+          renderFileBadges();
+          renderResults();
         };
+        fileListEl.appendChild(badge);
+      });
+    }
 
-        // Khởi chạy khi load trang
-        window.onload = function() {
-            loadLocalStorageData();
-            setupTabNavigation();
-            renderAllTabViews();
-        };
+    function renderResults() {
+      const rawQuery = searchInput.value.trim();
+      const ignoreAccents = ignoreAccentsEl.checked;
+      const caseSensitive = caseSensitiveEl.checked;
+      const targetDocs = selectedFile ? docs.filter(d => d.name === selectedFile) : docs;
 
-        // --- HÀM LƯU & TẢI DỮ LIỆU LOCALSTORAGE ---
-        function saveLocalStorageData() {
-            try {
-                localStorage.setItem(STORAGE_KEY, JSON.stringify(appData));
-            } catch (e) {
-                showAlert('Không thể lưu dữ liệu vào bộ nhớ trình duyệt!', 'danger');
-            }
+      if (!rawQuery) {
+        if (selectedFile && targetDocs.length) {
+          const doc = targetDocs[0];
+          resultsEl.innerHTML = `
+            <div class="result-card">
+              <div class="result-header">
+                <a class="result-title" href="${doc.htmlUrl}" target="_blank">${escapeHtml(doc.name)}</a>
+                <span class="match-count">${doc.lines.length} dòng</span>
+              </div>
+              ${doc.lines.map((line, idx) =>
+                `<div class="snippet"><span class="line-num">${idx + 1}</span>${escapeHtml(line)}</div>`
+              ).join("")}
+            </div>`;
+          bindReadClicks();
+        } else {
+          resultsEl.innerHTML = "";
         }
+        return;
+      }
 
-        function loadLocalStorageData() {
-            const saved = localStorage.getItem(STORAGE_KEY);
-            if (saved) {
-                try {
-                    appData = JSON.parse(saved);
-                    if (!appData.members) appData.members = [];
-                    if (!appData.logs) appData.logs = [];
-                    if (!appData.goals) appData.goals = [];
-                } catch (e) {
-                    console.error("Lỗi đọc dữ liệu local storage", e);
-                }
-            } else {
-                // Tạo dữ liệu mẫu lần đầu nếu chưa có
-                appData.members = [
-                    { id: 'm1', name: 'Nguyễn Văn Anh', note: 'Thành viên 1', createdAt: new Date().toISOString() },
-                    { id: 'm2', name: 'Trần Thị Bình', note: 'Thành viên 2', createdAt: new Date().toISOString() }
-                ];
-                saveLocalStorageData();
-            }
+      let normQuery = ignoreAccents ? removeAccents(rawQuery) : rawQuery;
+      if (!caseSensitive) normQuery = normQuery.toLowerCase();
+
+      let totalMatches = 0, matchedFiles = 0, html = "";
+
+      targetDocs.forEach(doc => {
+        const matchedLines = [];
+        doc.lines.forEach((line, idx) => {
+          if (!line.trim()) return;
+          let normLine = ignoreAccents ? removeAccents(line) : line;
+          if (!caseSensitive) normLine = normLine.toLowerCase();
+          if (normLine.includes(normQuery)) {
+            matchedLines.push({ lineNum: idx + 1, text: line });
+          }
+        });
+
+        if (matchedLines.length > 0) {
+          matchedFiles++;
+          totalMatches += matchedLines.length;
+          html += `
+            <div class="result-card">
+              <div class="result-header">
+                <a class="result-title" href="${doc.htmlUrl}" target="_blank">${escapeHtml(doc.name)}</a>
+                <span class="match-count">${matchedLines.length} dòng khớp</span>
+              </div>
+              ${matchedLines.map(m =>
+                `<div class="snippet"><span class="line-num">#${m.lineNum}</span>${highlightText(m.text, rawQuery, ignoreAccents, caseSensitive)}</div>`
+              ).join("")}
+            </div>`;
         }
+      });
 
-        // --- ĐIỀU HƯỚNG TAB ---
-        function setupTabNavigation() {
-            const tabButtons = document.querySelectorAll('.tab-btn');
-            tabButtons.forEach(btn => {
-                btn.addEventListener('click', () => {
-                    tabButtons.forEach(b => b.classList.remove('active'));
-                    document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+      statusEl.textContent = `Tìm thấy ${totalMatches} dòng khớp trong ${matchedFiles} tệp cho "${rawQuery}".`;
+      resultsEl.innerHTML = html || `<p style="color: var(--muted);">Không tìm thấy kết quả nào phù hợp.</p>`;
+      bindReadClicks();
+    }
 
-                    btn.classList.add('active');
-                    const targetTab = btn.getAttribute('data-tab');
-                    document.getElementById(targetTab).classList.add('active');
-                });
-            });
+    function bindReadClicks() {
+      document.querySelectorAll(".snippet").forEach((el, idx) => {
+        el.onclick = () => startReadingFrom(idx);
+      });
+    }
+
+    function stopReading() {
+      isReading = false;
+      speechSynthesis.cancel();
+      document.querySelectorAll(".snippet.reading").forEach(el => el.classList.remove("reading"));
+    }
+
+    function startReadingFrom(startIndex = 0) {
+      const snippets = Array.from(document.querySelectorAll(".snippet"));
+      if (!snippets.length) return;
+      stopReading();
+      isReading = true;
+      currentLineIdx = startIndex;
+
+      function next() {
+        if (!isReading || currentLineIdx >= snippets.length) {
+          stopReading();
+          return;
         }
-
-        // --- THÔNG BÁO ALERT ---
-        function showAlert(msg, type = 'success') {
-            const alertBox = document.getElementById('alertBox');
-            const alertMessage = document.getElementById('alertMessage');
-            
-            alertBox.className = `mb-4 p-4 rounded-xl border flex items-center justify-between text-sm transition-all duration-300 `;
-            if (type === 'success') {
-                alertBox.classList.add('bg-emerald-50', 'border-emerald-200', 'text-emerald-800');
-            } else if (type === 'danger') {
-                alertBox.classList.add('bg-rose-50', 'border-rose-200', 'text-rose-800');
-            } else if (type === 'warning') {
-                alertBox.classList.add('bg-amber-50', 'border-amber-200', 'text-amber-800');
-            }
-
-            alertMessage.innerHTML = msg;
-            alertBox.classList.remove('hidden');
-
-            setTimeout(() => {
-                hideAlert();
-            }, 4000);
-        }
-
-        function hideAlert() {
-            document.getElementById('alertBox').classList.add('hidden');
-        }
-
-        // --- CÁC TÍNH TOÁN ĐIỂM SỐ CHÍNH ---
-        function calculateMemberPoints(memberId) {
-            let totalPlus = 0;
-            let totalMinus = 0;
-
-            appData.logs.filter(log => log.memberId === memberId).forEach(log => {
-                if (log.type === 'plus') {
-                    totalPlus += Number(log.points);
-                } else if (log.type === 'minus') {
-                    totalMinus += Number(log.points);
-                }
-            });
-
-            return {
-                plus: totalPlus,
-                minus: totalMinus,
-                net: totalPlus - totalMinus
-            };
-        }
-
-        // --- RENDER TẤT CẢ GIAO DIỆN CÁC TAB ---
-        function renderAllTabViews() {
-            updateGlobalDropdowns();
-            renderHeaderStats();
-            renderTab1Members();
-            renderTab2History();
-            renderTab3History();
-            renderTab4History();
-            renderTab5History();
-            renderTab6Goals();
-        }
-
-        // Cập nhật Dropdown chọn người ở tất cả các tab
-        function updateGlobalDropdowns() {
-            const selectedGlobalFilter = document.getElementById('globalMemberFilter').value || 'ALL';
-            
-            // Render Filter Dropdown ở Header
-            let filterHtml = `<option value="ALL">-- Tất cả thành viên --</option>`;
-            appData.members.forEach(m => {
-                filterHtml += `<option value="${m.id}" ${selectedGlobalFilter === m.id ? 'selected' : ''}>${m.name}</option>`;
-            });
-            document.getElementById('globalMemberFilter').innerHTML = filterHtml;
-
-            // Render Select Member Dropdowns ở các Tab Form
-            const memberSelects = document.querySelectorAll('.select-member-dropdown');
-            memberSelects.forEach(select => {
-                const currentVal = select.value;
-                if (appData.members.length === 0) {
-                    select.innerHTML = `<option value="">-- Cần thêm thành viên ở Tab 1 trước --</option>`;
-                } else {
-                    let options = `<option value="">-- Chọn thành viên --</option>`;
-                    appData.members.forEach(m => {
-                        options += `<option value="${m.id}" ${currentVal === m.id ? 'selected' : ''}>${m.name}</option>`;
-                    });
-                    select.innerHTML = options;
-                }
-            });
-        }
-
-        // Cập nhật Thống kê tổng quan ở Header
-        function renderHeaderStats() {
-            const filterId = document.getElementById('globalMemberFilter').value || 'ALL';
-            let statPlus = 0;
-            let statMinus = 0;
-
-            if (filterId === 'ALL') {
-                appData.logs.forEach(log => {
-                    if (log.type === 'plus') statPlus += Number(log.points);
-                    if (log.type === 'minus') statMinus += Number(log.points);
-                });
-            } else {
-                const pts = calculateMemberPoints(filterId);
-                statPlus = pts.plus;
-                statMinus = pts.minus;
-            }
-
-            document.getElementById('statTongCong').innerText = statPlus.toLocaleString('vi-VN');
-            document.getElementById('statTongTru').innerText = statMinus.toLocaleString('vi-VN');
-            document.getElementById('statTichLuy').innerText = (statPlus - statMinus).toLocaleString('vi-VN');
-        }
-
-        // --- LOGIC TAB 1: THÀNH VIÊN ---
-        function renderTab1Members() {
-            const tbody = document.getElementById('memberTableBody');
-            document.getElementById('memberCountBadge').innerText = `${appData.members.length} thành viên`;
-
-            if (appData.members.length === 0) {
-                tbody.innerHTML = `<tr><td colspan="7" class="text-center py-6 text-slate-400">Chưa có thành viên nào. Hãy thêm ở bảng phía trên hoặc nhập từ file TXT.</td></tr>`;
-                return;
-            }
-
-            let html = '';
-            appData.members.forEach((m, idx) => {
-                const pts = calculateMemberPoints(m.id);
-                html += `
-                <tr class="hover:bg-slate-50 transition">
-                    <td class="p-3 font-semibold text-slate-500">${idx + 1}</td>
-                    <td class="p-3 font-bold text-slate-800">${escapeHtml(m.name)}</td>
-                    <td class="p-3 text-xs text-slate-500">${escapeHtml(m.note || '—')}</td>
-                    <td class="p-3 text-right font-semibold text-emerald-600">+${pts.plus.toLocaleString('vi-VN')}</td>
-                    <td class="p-3 text-right font-semibold text-rose-600">-${pts.minus.toLocaleString('vi-VN')}</td>
-                    <td class="p-3 text-right font-extrabold text-blue-700 text-base">${pts.net.toLocaleString('vi-VN')}</td>
-                    <td class="p-3 text-center space-x-1">
-                        <button onclick="suaThanhVien('${m.id}')" class="text-blue-600 hover:text-blue-800 p-1.5 rounded" title="Sửa tên">
-                            <i class="fa fa-pencil"></i>
-                        </button>
-                        <button onclick="xoaThanhVien('${m.id}')" class="text-rose-600 hover:text-rose-800 p-1.5 rounded" title="Xóa">
-                            <i class="fa fa-trash"></i>
-                        </button>
-                    </td>
-                </tr>
-                `;
-            });
-            tbody.innerHTML = html;
-        }
-
-        function themThanhVienThuCong() {
-            const nameInput = document.getElementById('inputTenNguoi');
-            const noteInput = document.getElementById('inputGhiChuNguoi');
-            const name = nameInput.value.trim();
-
-            if (!name) {
-                showAlert('Vui lòng nhập họ và tên thành viên!', 'warning');
-                return;
-            }
-
-            const newMember = {
-                id: 'm_' + Date.now() + '_' + Math.random().toString(36).substr(2, 4),
-                name: name,
-                note: noteInput.value.trim(),
-                createdAt: new Date().toISOString()
-            };
-
-            appData.members.push(newMember);
-            saveLocalStorageData();
-            renderAllTabViews();
-
-            nameInput.value = '';
-            noteInput.value = '';
-            showAlert(`Đã thêm thành viên <strong>${escapeHtml(name)}</strong> thành công!`);
-        }
-
-        function importDanhSachTxt() {
-            const fileInput = document.getElementById('fileTxtInput');
-            const file = fileInput.files[0];
-
-            if (!file) {
-                showAlert('Vui lòng chọn 1 file dạng .txt', 'warning');
-                return;
-            }
-
-            const reader = new FileReader();
-            reader.onload = function(e) {
-                const text = e.target.result;
-                const lines = text.split(/[\r\n,]+/);
-                let addedCount = 0;
-
-                lines.forEach(line => {
-                    const cleanName = line.trim();
-                    if (cleanName) {
-                        appData.members.push({
-                            id: 'm_' + Date.now() + '_' + Math.random().toString(36).substr(2, 4),
-                            name: cleanName,
-                            note: 'Nhập từ file TXT',
-                            createdAt: new Date().toISOString()
-                        });
-                        addedCount++;
-                    }
-                });
-
-                saveLocalStorageData();
-                renderAllTabViews();
-                fileInput.value = '';
-                showAlert(`Đã nhập thành công <strong>${addedCount}</strong> thành viên từ file TXT!`);
-            };
-
-            reader.readAsText(file);
-        }
-
-        function importDanhSachTuTextarea() {
-            const area = document.getElementById('textareaDanhSachTen');
-            const text = area.value.trim();
-            if (!text) {
-                showAlert('Vui lòng nhập hoặc dán danh sách tên!', 'warning');
-                return;
-            }
-
-            const lines = text.split(/[\r\n,]+/);
-            let addedCount = 0;
-
-            lines.forEach(line => {
-                const cleanName = line.trim();
-                if (cleanName) {
-                    appData.members.push({
-                        id: 'm_' + Date.now() + '_' + Math.random().toString(36).substr(2, 4),
-                        name: cleanName,
-                        note: 'Thêm hàng loạt',
-                        createdAt: new Date().toISOString()
-                    });
-                    addedCount++;
-                }
-            });
-
-            saveLocalStorageData();
-            renderAllTabViews();
-            area.value = '';
-            showAlert(`Đã thêm thành công <strong>${addedCount}</strong> thành viên!`);
-        }
-
-        function suaThanhVien(id) {
-            const member = appData.members.find(m => m.id === id);
-            if (!member) return;
-
-            const newName = prompt('Nhập tên mới cho thành viên:', member.name);
-            if (newName && newName.trim()) {
-                member.name = newName.trim();
-                // Cập nhật lại tên ở lịch sử
-                appData.logs.forEach(l => {
-                    if (l.memberId === id) l.memberName = member.name;
-                });
-                appData.goals.forEach(g => {
-                    if (g.memberId === id) g.memberName = member.name;
-                });
-
-                saveLocalStorageData();
-                renderAllTabViews();
-                showAlert('Đã cập nhật thông tin thành viên!');
-            }
-        }
-
-        function xoaThanhVien(id) {
-            const member = appData.members.find(m => m.id === id);
-            if (!member) return;
-
-            if (confirm(`Bạn có chắc muốn xóa thành viên "${member.name}"? Tất cả lịch sử điểm liên quan sẽ bị xóa theo.`)) {
-                appData.members = appData.members.filter(m => m.id !== id);
-                appData.logs = appData.logs.filter(l => l.memberId !== id);
-                appData.goals = appData.goals.filter(g => g.memberId !== id);
-
-                saveLocalStorageData();
-                renderAllTabViews();
-                showAlert(`Đã xóa thành viên "${member.name}"`, 'danger');
-            }
-        }
-
-        // --- LOGIC TAB 2: VIỆC NHÀ & HÀNH VI ---
-        function chonMauViecTab2() {
-            const sel = document.getElementById('t2_selectMauViec');
-            if (!sel.value) return;
-            const [ten, diem] = sel.value.split('|');
-            document.getElementById('t2_tenViec').value = ten;
-            document.getElementById('t2_diemViec').value = diem;
-        }
-
-        function themGhiNhanTab2() {
-            const memberId = document.getElementById('t2_selectNguoi').value;
-            const title = document.getElementById('t2_tenViec').value.trim();
-            const points = Number(document.getElementById('t2_diemViec').value);
-
-            if (!memberId) {
-                showAlert('Vui lòng chọn thành viên thực hiện!', 'warning');
-                return;
-            }
-            if (!title) {
-                showAlert('Vui lòng nhập nội dung công việc/hành vi!', 'warning');
-                return;
-            }
-            if (isNaN(points) || points === 0) {
-                showAlert('Vui lòng nhập số điểm (+ hoặc -)!', 'warning');
-                return;
-            }
-
-            const member = appData.members.find(m => m.id === memberId);
-
-            appData.logs.push({
-                id: 'log_' + Date.now(),
-                memberId: memberId,
-                memberName: member.name,
-                tab: 2,
-                title: title,
-                points: Math.abs(points),
-                type: points > 0 ? 'plus' : 'minus',
-                timestamp: new Date().toLocaleString('vi-VN')
-            });
-
-            saveLocalStorageData();
-            renderAllTabViews();
-
-            document.getElementById('t2_tenViec').value = '';
-            document.getElementById('t2_diemViec').value = '';
-            document.getElementById('t2_selectMauViec').value = '';
-            showAlert(`Đã ghi nhận điểm cho <strong>${escapeHtml(member.name)}</strong>!`);
-        }
-
-        function renderTab2History() {
-            renderGenericHistoryTable('t2_historyBody', 2);
-        }
-
-        // --- LOGIC TAB 3: CHĂM SÓC & SỨC KHỎE ---
-        function tinhDiemGoiYT3() {
-            const baseDiem = Number(document.getElementById('t3_selectLoaiCS').value);
-            const sl = Number(document.getElementById('t3_soLuong').value) || 1;
-            document.getElementById('t3_diemTinh').value = baseDiem * sl;
-        }
-
-        function themGhiNhanTab3() {
-            const memberId = document.getElementById('t3_selectNguoi').value;
-            const selectCS = document.getElementById('t3_selectLoaiCS');
-            const title = selectCS.options[selectCS.selectedIndex].text;
-            const points = Number(document.getElementById('t3_diemTinh').value);
-            const sl = Number(document.getElementById('t3_soLuong').value) || 1;
-
-            if (!memberId) {
-                showAlert('Vui lòng chọn thành viên chăm sóc!', 'warning');
-                return;
-            }
-
-            const member = appData.members.find(m => m.id === memberId);
-
-            appData.logs.push({
-                id: 'log_' + Date.now(),
-                memberId: memberId,
-                memberName: member.name,
-                tab: 3,
-                title: `${title} (x${sl})`,
-                points: points,
-                type: 'plus',
-                timestamp: new Date().toLocaleString('vi-VN')
-            });
-
-            saveLocalStorageData();
-            renderAllTabViews();
-            showAlert(`Đã cộng <strong>+${points}</strong> điểm chăm sóc cho <strong>${escapeHtml(member.name)}</strong>!`);
-        }
-
-        function renderTab3History() {
-            renderGenericHistoryTable('t3_historyBody', 3);
-        }
-
-        // --- LOGIC TAB 4: THUỐC & VẬT TƯ Y TẾ ---
-        function themGhiNhanTab4() {
-            const memberId = document.getElementById('t4_selectNguoi').value;
-            const loaiThuoc = document.getElementById('t4_loaiThuoc').value;
-            const tenThuoc = document.getElementById('t4_tenThuoc').value.trim();
-            const soLuong = document.getElementById('t4_soLuong').value.trim() || '1';
-            const chiPhi = Number(document.getElementById('t4_chiPhi').value);
-
-            if (!memberId) {
-                showAlert('Vui lòng chọn thành viên chi mua!', 'warning');
-                return;
-            }
-            if (!tenThuoc) {
-                showAlert('Vui lòng nhập tên thuốc / vật tư!', 'warning');
-                return;
-            }
-            if (isNaN(chiPhi) || chiPhi <= 0) {
-                showAlert('Vui lòng nhập chi phí quy đổi điểm trừ hợp lệ!', 'warning');
-                return;
-            }
-
-            const member = appData.members.find(m => m.id === memberId);
-
-            appData.logs.push({
-                id: 'log_' + Date.now(),
-                memberId: memberId,
-                memberName: member.name,
-                tab: 4,
-                title: `[${loaiThuoc}] ${tenThuoc} (${soLuong})`,
-                points: chiPhi,
-                type: 'minus',
-                timestamp: new Date().toLocaleString('vi-VN')
-            });
-
-            saveLocalStorageData();
-            renderAllTabViews();
-
-            document.getElementById('t4_tenThuoc').value = '';
-            document.getElementById('t4_soLuong').value = '';
-            document.getElementById('t4_chiPhi').value = '';
-            showAlert(`Đã ghi nhận mua thuốc & trừ <strong>-${chiPhi}</strong> điểm của <strong>${escapeHtml(member.name)}</strong>!`);
-        }
-
-        function renderTab4History() {
-            renderGenericHistoryTable('t4_historyBody', 4);
-        }
-
-        // --- LOGIC TAB 5: LAO ĐỘNG & MUA SẮM ---
-        function themLaoDongTab5() {
-            const memberId = document.getElementById('t5_selectNguoiLaoDong').value;
-            const title = document.getElementById('t5_tenCongViec').value.trim();
-            const points = Number(document.getElementById('t5_diemLaoDong').value);
-
-            if (!memberId || !title || isNaN(points) || points <= 0) {
-                showAlert('Vui lòng nhập đầy đủ thông tin lao động hợp lệ!', 'warning');
-                return;
-            }
-
-            const member = appData.members.find(m => m.id === memberId);
-
-            appData.logs.push({
-                id: 'log_' + Date.now(),
-                memberId: memberId,
-                memberName: member.name,
-                tab: 5,
-                title: `[Lao động] ${title}`,
-                points: points,
-                type: 'plus',
-                timestamp: new Date().toLocaleString('vi-VN')
-            });
-
-            saveLocalStorageData();
-            renderAllTabViews();
-
-            document.getElementById('t5_tenCongViec').value = '';
-            document.getElementById('t5_diemLaoDong').value = '';
-            showAlert(`Đã cộng <strong>+${points}</strong> điểm lao động cho <strong>${escapeHtml(member.name)}</strong>!`);
-        }
-
-        function themMuaSamTab5() {
-            const memberId = document.getElementById('t5_selectNguoiMuaSam').value;
-            const title = document.getElementById('t5_tenMatHang').value.trim();
-            const points = Number(document.getElementById('t5_diemMuaSam').value);
-
-            if (!memberId || !title || isNaN(points) || points <= 0) {
-                showAlert('Vui lòng nhập đầy đủ thông tin mua sắm hợp lệ!', 'warning');
-                return;
-            }
-
-            const member = appData.members.find(m => m.id === memberId);
-
-            appData.logs.push({
-                id: 'log_' + Date.now(),
-                memberId: memberId,
-                memberName: member.name,
-                tab: 5,
-                title: `[Mua sắm] ${title}`,
-                points: points,
-                type: 'minus',
-                timestamp: new Date().toLocaleString('vi-VN')
-            });
-
-            saveLocalStorageData();
-            renderAllTabViews();
-
-            document.getElementById('t5_tenMatHang').value = '';
-            document.getElementById('t5_diemMuaSam').value = '';
-            showAlert(`Đã trừ <strong>-${points}</strong> điểm mua sắm của <strong>${escapeHtml(member.name)}</strong>!`);
-        }
-
-        function renderTab5History() {
-            renderGenericHistoryTable('t5_historyBody', 5);
-        }
-
-        // --- HÀM RENDER BẢNG LỊCH SỬ CHUNG CHO CÁC TAB ---
-        function renderGenericHistoryTable(tbodyId, tabNum) {
-            const tbody = document.getElementById(tbodyId);
-            const globalFilter = document.getElementById('globalMemberFilter').value || 'ALL';
-
-            let logs = appData.logs.filter(l => l.tab === tabNum);
-            if (globalFilter !== 'ALL') {
-                logs = logs.filter(l => l.memberId === globalFilter);
-            }
-
-            // Sắp xếp mới nhất lên đầu
-            logs.sort((a, b) => b.id.localeCompare(a.id));
-
-            if (logs.length === 0) {
-                tbody.innerHTML = `<tr><td colspan="6" class="text-center py-4 text-slate-400">Chưa có lịch sử dữ liệu nào.</td></tr>`;
-                return;
-            }
-
-            let html = '';
-            logs.forEach(l => {
-                const isPlus = l.type === 'plus';
-                html += `
-                <tr class="hover:bg-slate-50 transition">
-                    <td class="p-2.5 text-xs text-slate-500">${l.timestamp}</td>
-                    <td class="p-2.5 font-semibold text-slate-800">${escapeHtml(l.memberName)}</td>
-                    <td class="p-2.5 text-slate-700">${escapeHtml(l.title)}</td>
-                    ${tabNum === 5 ? `<td class="p-2.5 text-xs">${isPlus ? '<span class="text-purple-600 bg-purple-50 px-2 py-0.5 rounded font-bold">Lao động</span>' : '<span class="text-amber-600 bg-amber-50 px-2 py-0.5 rounded font-bold">Mua sắm</span>'}</td>` : ''}
-                    ${tabNum === 3 ? `<td class="p-2.5 text-center text-xs">Chi tiết</td>` : ''}
-                    <td class="p-2.5 text-right font-bold ${isPlus ? 'text-emerald-600' : 'text-rose-600'}">
-                        ${isPlus ? '+' : '-'}${Number(l.points).toLocaleString('vi-VN')}
-                    </td>
-                    <td class="p-2.5 text-center">
-                        <button onclick="xoaLog('${l.id}')" class="text-slate-400 hover:text-rose-600 p-1" title="Xóa bản ghi">
-                            <i class="fa fa-times"></i>
-                        </button>
-                    </td>
-                </tr>
-                `;
-            });
-            tbody.innerHTML = html;
-        }
-
-        function xoaLog(logId) {
-            if (confirm('Bạn có chắc muốn xóa bản ghi lịch sử này?')) {
-                appData.logs = appData.logs.filter(l => l.id !== logId);
-                saveLocalStorageData();
-                renderAllTabViews();
-                showAlert('Đã xóa bản ghi!');
-            }
-        }
-
-        // --- LOGIC TAB 6: MỤC TIÊU & ĐỔI THƯỞNG ---
-        function themMucTieuTab6() {
-            const memberId = document.getElementById('t6_selectNguoi').value;
-            const title = document.getElementById('t6_tenMucTieu').value.trim();
-            const targetPoints = Number(document.getElementById('t6_diemCanDat').value);
-
-            if (!memberId || !title || isNaN(targetPoints) || targetPoints <= 0) {
-                showAlert('Vui lòng điền đầy đủ thông tin mục tiêu hợp lệ!', 'warning');
-                return;
-            }
-
-            const member = appData.members.find(m => m.id === memberId);
-
-            appData.goals.push({
-                id: 'goal_' + Date.now(),
-                memberId: memberId,
-                memberName: member.name,
-                title: title,
-                targetPoints: targetPoints,
-                isCompleted: false,
-                createdAt: new Date().toLocaleDateString('vi-VN')
-            });
-
-            saveLocalStorageData();
-            renderAllTabViews();
-
-            document.getElementById('t6_tenMucTieu').value = '';
-            document.getElementById('t6_diemCanDat').value = '';
-            showAlert(`Đã thêm mục tiêu mới cho <strong>${escapeHtml(member.name)}</strong>!`);
-        }
-
-        function renderTab6Goals() {
-            const container = document.getElementById('t6_goalListContainer');
-            const globalFilter = document.getElementById('globalMemberFilter').value || 'ALL';
-
-            let goals = appData.goals;
-            if (globalFilter !== 'ALL') {
-                goals = goals.filter(g => g.memberId === globalFilter);
-            }
-
-            if (goals.length === 0) {
-                container.innerHTML = `<div class="col-span-full text-center py-8 text-slate-400">Chưa có mục tiêu nào được tạo. Hãy tạo mục tiêu đầu tiên phía trên.</div>`;
-                return;
-            }
-
-            let html = '';
-            goals.forEach(g => {
-                const memberPts = calculateMemberPoints(g.memberId);
-                const currentNet = memberPts.net;
-                const percent = Math.min(100, Math.max(0, Math.round((currentNet / g.targetPoints) * 100)));
-                
-                html += `
-                <div class="border border-slate-200 rounded-xl p-4 bg-slate-50 flex flex-col justify-between space-y-3 relative overflow-hidden">
-                    ${g.isCompleted ? '<div class="absolute -right-8 -top-8 bg-emerald-500 text-white text-[10px] uppercase font-bold py-1 px-8 rotate-45 shadow">Hoàn thành</div>' : ''}
-                    <div>
-                        <div class="flex justify-between items-start mb-1">
-                            <span class="text-xs font-semibold text-blue-600 uppercase tracking-wider">${escapeHtml(g.memberName)}</span>
-                            <button onclick="xoaMucTieu('${g.id}')" class="text-slate-400 hover:text-rose-600 text-xs"><i class="fa fa-trash"></i></button>
-                        </div>
-                        <h5 class="font-bold text-slate-800 text-base">${escapeHtml(g.title)}</h5>
-                        <p class="text-xs text-slate-500 mt-0.5">Cần đạt: <strong class="text-amber-700">${g.targetPoints.toLocaleString('vi-VN')} điểm</strong></p>
-                    </div>
-
-                    <div>
-                        <div class="flex justify-between text-xs font-semibold mb-1">
-                            <span class="text-slate-600">Hiện có: ${currentNet.toLocaleString('vi-VN')} đ</span>
-                            <span class="${percent >= 100 ? 'text-emerald-600 font-bold' : 'text-slate-500'}">${percent}%</span>
-                        </div>
-                        <div class="w-full bg-slate-200 h-2.5 rounded-full overflow-hidden">
-                            <div class="h-2.5 ${percent >= 100 ? 'bg-emerald-500' : 'bg-blue-600'} transition-all duration-500" style="width: ${percent}%"></div>
-                        </div>
-                    </div>
-
-                    <div class="pt-2 border-t border-slate-200 flex justify-between items-center">
-                        <span class="text-[11px] text-slate-400">Ngày tạo: ${g.createdAt}</span>
-                        ${!g.isCompleted ? `
-                            <button onclick="doiThuongHoanThanh('${g.id}')" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-3 py-1.5 rounded-lg transition flex items-center gap-1">
-                                <i class="fa fa-gift"></i> Đổi thưởng & Trừ điểm
-                            </button>
-                        ` : `
-                            <span class="text-xs font-bold text-emerald-600 flex items-center gap-1">
-                                <i class="fa fa-check-circle"></i> Đã nhận thưởng
-                            </span>
-                        `}
-                    </div>
-                </div>
-                `;
-            });
-
-            container.innerHTML = html;
-        }
-
-        function doiThuongHoanThanh(goalId) {
-            const goal = appData.goals.find(g => g.id === goalId);
-            if (!goal) return;
-
-            const pts = calculateMemberPoints(goal.memberId);
-            if (pts.net < goal.targetPoints) {
-                if (!confirm(`Thành viên ${goal.memberName} hiện chưa đủ điểm (${pts.net}/${goal.targetPoints}). Bạn vẫn muốn trừ điểm và duyệt đổi thưởng?`)) {
-                    return;
-                }
-            } else {
-                if (!confirm(`Xác nhận đổi thưởng mục tiêu "${goal.title}" và trừ ${goal.targetPoints} điểm tích lũy của ${goal.memberName}?`)) {
-                    return;
-                }
-            }
-
-            // Trừ điểm
-            appData.logs.push({
-                id: 'log_' + Date.now(),
-                memberId: goal.memberId,
-                memberName: goal.memberName,
-                tab: 6,
-                title: `[Đổi thưởng] ${goal.title}`,
-                points: goal.targetPoints,
-                type: 'minus',
-                timestamp: new Date().toLocaleString('vi-VN')
-            });
-
-            goal.isCompleted = true;
-            goal.completedAt = new Date().toLocaleString('vi-VN');
-
-            saveLocalStorageData();
-            renderAllTabViews();
-            showAlert(`Chúc mừng! Đã đổi thưởng mục tiêu "${escapeHtml(goal.title)}" thành công!`);
-        }
-
-        function xoaMucTieu(goalId) {
-            if (confirm('Bạn có chắc muốn xóa mục tiêu này?')) {
-                appData.goals = appData.goals.filter(g => g.id !== goalId);
-                saveLocalStorageData();
-                renderAllTabViews();
-                showAlert('Đã xóa mục tiêu!');
-            }
-        }
-
-        // --- XUẤT/NHẬP SAO LƯU DỮ LIỆU (JSON) & XÓA TOÀN BỘ ---
-        function exportDataJSON() {
-            const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(appData, null, 2));
-            const dlAnchorElem = document.createElement('a');
-            dlAnchorElem.setAttribute("href", dataStr);
-            dlAnchorElem.setAttribute("download", `SaoLuu_HeThongTinhDiem_${new Date().toISOString().slice(0,10)}.json`);
-            document.body.appendChild(dlAnchorElem);
-            dlAnchorElem.click();
-            dlAnchorElem.remove();
-        }
-
-        function importDataJSON(event) {
-            const file = event.target.files[0];
-            if (!file) return;
-
-            const reader = new FileReader();
-            reader.onload = function(e) {
-                try {
-                    const imported = JSON.parse(e.target.result);
-                    if (imported && Array.isArray(imported.members)) {
-                        appData = imported;
-                        saveLocalStorageData();
-                        renderAllTabViews();
-                        showAlert('Đã khôi phục toàn bộ dữ liệu từ file sao lưu thành công!');
-                    } else {
-                        showAlert('Cấu trúc file sao lưu JSON không hợp lệ!', 'danger');
-                    }
-                } catch (err) {
-                    showAlert('File không đúng định dạng JSON!', 'danger');
-                }
-            };
-            reader.readAsText(file);
-        }
-
-        function clearAllDataConfirm() {
-            if (confirm('CẢNH BÁO: Bạn có chắc chắn muốn XÓA TOÀN BỘ thành viên, điểm số và lịch sử ứng dụng?')) {
-                appData = { members: [], logs: [], goals: [] };
-                saveLocalStorageData();
-                renderAllTabViews();
-                showAlert('Đã xóa toàn bộ dữ liệu ứng dụng!', 'danger');
-            }
-        }
-
-        // Utility Escape HTML
-        function escapeHtml(str) {
-            if (!str) return '';
-            return String(str)
-                .replace(/&/g, '&amp;')
-                .replace(/</g, '&lt;')
-                .replace(/>/g, '&gt;')
-                .replace(/"/g, '&quot;')
-                .replace(/'/g, '&#039;');
-        }
-    </script>
+        document.querySelectorAll(".snippet.reading").forEach(el => el.classList.remove("reading"));
+        const el = snippets[currentLineIdx];
+        el.classList.add("reading");
+        el.scrollIntoView({ behavior: "smooth", block: "center" });
+
+        const cleanText = el.textContent.replace(/^#?\d+\s*/, "").replace(/[#*`]+/g, " ").trim();
+        if (!cleanText) { currentLineIdx++; next(); return; }
+
+        const u = new SpeechSynthesisUtterance(cleanText);
+        const chosen = voices.find(v => v.name === voiceSelect.value);
+        if (chosen) u.voice = chosen;
+        u.lang = "vi-VN";
+        u.rate = parseFloat(rateSelect.value) || 1;
+        u.onend = () => { if (isReading) { currentLineIdx++; next(); } };
+        u.onerror = () => { if (isReading) { currentLineIdx++; next(); } };
+        speechSynthesis.speak(u);
+      }
+      next();
+    }
+
+    playBtn.onclick = () => startReadingFrom(0);
+    pauseBtn.onclick = () => {
+      if (speechSynthesis.paused) speechSynthesis.resume();
+      else if (speechSynthesis.speaking) speechSynthesis.pause();
+    };
+    stopBtn.onclick = stopReading;
+
+    searchInput.addEventListener("input", () => { stopReading(); renderResults(); });
+    ignoreAccentsEl.addEventListener("change", renderResults);
+    caseSensitiveEl.addEventListener("change", renderResults);
+    clearBtn.addEventListener("click", () => {
+      stopReading();
+      searchInput.value = "";
+      searchInput.focus();
+      renderResults();
+    });
+
+    loadRepoFiles();
+  </script>
 </body>
 </html>
